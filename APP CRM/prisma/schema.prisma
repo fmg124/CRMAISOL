@@ -1,0 +1,61 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+    output = "/home/ubuntu/crm_profesional/app/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model Contact {
+  id          String        @id @default(cuid())
+  nombre      String
+  correo      String
+  telefono    String?
+  whatsapp    String?
+  empresa     String?
+  notas       String?
+  etiquetas   String?       // Etiquetas separadas por comas
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  
+  opportunities Opportunity[]
+  activities    Activity[]
+  
+  @@index([nombre])
+  @@index([correo])
+  @@index([empresa])
+}
+
+model Opportunity {
+  id              String    @id @default(cuid())
+  titulo          String
+  valor           Float
+  estado          String    // nuevo, en_proceso, ganado, perdido
+  fechaCierre     DateTime?
+  contactId       String
+  contact         Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@index([estado])
+  @@index([contactId])
+}
+
+model Activity {
+  id          String    @id @default(cuid())
+  tipo        String    // llamada, correo, reunion, tarea
+  titulo      String
+  descripcion String?
+  fecha       DateTime
+  contactId   String
+  contact     Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  @@index([tipo])
+  @@index([fecha])
+  @@index([contactId])
+}
